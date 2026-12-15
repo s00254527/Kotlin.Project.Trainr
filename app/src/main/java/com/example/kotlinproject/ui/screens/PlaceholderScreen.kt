@@ -2,6 +2,7 @@ package com.example.kotlinproject.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +34,7 @@ fun PlaceholderScreen(
     actions: List<NavAction> = emptyList()
 ) {
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0), // outer Scaffold already handles system bars
         topBar = {
             TopAppBar(
                 title = { Text(title) },

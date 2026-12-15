@@ -1,0 +1,46 @@
+package com.example.kotlinproject.data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+
+
+@Dao//this is the models and the interface for each of the crud operations
+interface ExerciseDao {
+    @Insert suspend fun insert(exercise: Exercise): Long
+    @Update suspend fun update(exercise: Exercise)
+    @Delete suspend fun delete(exercise: Exercise)
+    //this also includes queries based on your worksheets.
+    @Query("SELECT * FROM exercises ORDER BY name") fun getAll(): Flow<List<Exercise>>               // Flow = UI updates automatically
+    @Query("SELECT * FROM exercises WHERE id = :id") fun getById(id: Long): Flow<Exercise?>
+    @Query("SELECT COUNT(*) FROM exercises")
+    suspend fun count(): Int
+}
+
+@Dao
+interface WorkoutDao {
+    @Insert suspend fun insert(workout: Workout): Long
+    @Update suspend fun update(workout: Workout)
+    @Delete suspend fun delete(workout: Workout)
+    @Query("SELECT * FROM workouts ORDER BY dateMillis DESC")
+    fun getAll(): Flow<List<Workout>>
+    @Transaction
+    @Query("SELECT * FROM workouts WHERE id = :id")
+    fun getWithSets(id: Long): Flow<WorkoutWithSets?>
+    @Query("SELECT MAX(dateMillis) FROM workouts")
+    suspend fun lastWorkoutDate(): Long?
+}
+
+@Dao
+interface SetEntryDao {
+    @Insert suspend fun insert(set: SetEntry): Long
+    @Update suspend fun update(set: SetEntry)
+    @Delete suspend fun delete(set: SetEntry)
+    @Query("SELECT * FROM set_entries WHERE exerciseId = :exerciseId ORDER BY timestamp DESC")
+    fun getForExercise(exerciseId: Long): Flow<List<SetEntry>>
+}

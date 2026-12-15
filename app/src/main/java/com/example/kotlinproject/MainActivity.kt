@@ -12,17 +12,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.kotlinproject.navigation.TrainRBottomBar
 import com.example.kotlinproject.navigation.TrainRNavHost
 import com.example.kotlinproject.navigation.bottomTabs
 import com.example.kotlinproject.ui.theme.KotlinProjectTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch { (application as TrainRApplication).repository.seedIfEmpty() }
         setContent {
             KotlinProjectTheme {
                 val navController = rememberNavController()
