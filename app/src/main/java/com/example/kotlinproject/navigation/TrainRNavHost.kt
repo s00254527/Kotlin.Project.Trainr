@@ -10,8 +10,6 @@ import androidx.navigation.navArgument
 import com.example.kotlinproject.ui.screens.NavAction
 import com.example.kotlinproject.ui.screens.PlaceholderScreen
 
-
-
 @Composable
 fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
     NavHost(navController = navController, startDestination = Routes.HISTORY, modifier = modifier) {

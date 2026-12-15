@@ -5,14 +5,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.kotlinproject.ui.screens.ThemeTestScreen
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.kotlinproject.navigation.TrainRBottomBar
+import com.example.kotlinproject.navigation.TrainRNavHost
+import com.example.kotlinproject.navigation.bottomTabs
 import com.example.kotlinproject.ui.theme.KotlinProjectTheme
 
 class MainActivity : ComponentActivity() {
@@ -21,7 +25,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             KotlinProjectTheme {
-                ThemeTestScreen()
+                val navController = rememberNavController()
+                val backStackEntry by navController.currentBackStackEntryAsState()
+                // Only show the bottom bar on the four tab screens
+                val showBottomBar = backStackEntry?.destination?.route in bottomTabs.map { it.route }
+
+                Scaffold(
+                    bottomBar = { if (showBottomBar) TrainRBottomBar(navController) }
+                ) { innerPadding ->
+                    TrainRNavHost(
+                        navController = navController,
+                        modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
+                    )
+                }
             }
         }
     }
