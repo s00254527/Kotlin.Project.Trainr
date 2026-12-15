@@ -7,6 +7,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.kotlinproject.ui.screens.ExerciseDetailScreen
+import com.example.kotlinproject.ui.screens.ExerciseEditScreen
+import com.example.kotlinproject.ui.screens.ExerciseListScreen
 import com.example.kotlinproject.ui.screens.NavAction
 import com.example.kotlinproject.ui.screens.PlaceholderScreen
 
@@ -27,10 +30,10 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
             ))
         }
         composable(Routes.EXERCISES) {
-            PlaceholderScreen("Exercise library", actions = listOf(
-                NavAction("Open exercise 1") { navController.navigate(Routes.exerciseDetail(1)) },
-                NavAction("+ New exercise") { navController.navigate(Routes.exerciseEdit()) }
-            ))
+            ExerciseListScreen(
+                onOpen = { id -> navController.navigate(Routes.exerciseDetail(id)) },
+                onAdd = { navController.navigate(Routes.exerciseEdit()) }
+            )
         }
         composable(Routes.SETTINGS) { PlaceholderScreen("Settings") }
 
@@ -62,23 +65,21 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
         composable(
             Routes.EXERCISE_DETAIL,
             arguments = listOf(navArgument("exerciseId") { type = NavType.LongType })
-        ) { entry ->
-            val id = entry.arguments?.getLong("exerciseId") ?: -1L
-            PlaceholderScreen("Exercise #$id", onBack = { navController.popBackStack() }, actions = listOf(
-                NavAction("Edit exercise") { navController.navigate(Routes.exerciseEdit(id)) }
-            ))
+        ) {
+            ExerciseDetailScreen(
+                onBack = { navController.popBackStack() },
+                onEdit = { id -> navController.navigate(Routes.exerciseEdit(id)) }
+            )
         }
         composable(
             Routes.EXERCISE_EDIT,
             arguments = listOf(navArgument("exerciseId") { type = NavType.LongType; defaultValue = -1L })
         ) { entry ->
             val id = entry.arguments?.getLong("exerciseId") ?: -1L
-            PlaceholderScreen(if (id == -1L) "New exercise" else "Edit exercise #$id",
-                onBack = { navController.popBackStack() }, actions = listOf(
-                    NavAction("Add photo") { navController.navigate(Routes.camera(id)) },
-                    NavAction("Save") { navController.popBackStack() },
-                    NavAction("Cancel") { navController.popBackStack() }
-                ))
+            ExerciseEditScreen(
+                onDone = { navController.popBackStack() },
+                onAddPhoto = { navController.navigate(Routes.camera(id)) }
+            )
         }
         composable(
             Routes.CAMERA,
