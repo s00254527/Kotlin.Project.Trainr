@@ -9,6 +9,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.kotlinproject.TrainRApplication
 import com.example.kotlinproject.ui.viewmodel.ExerciseDetailViewModel
+import com.example.kotlinproject.ui.viewmodel.HistoryViewModel
+import com.example.kotlinproject.ui.viewmodel.WorkoutDetailViewModel
+import com.example.kotlinproject.ui.viewmodel.WorkoutEditViewModel
 
 import com.example.kotlinproject.ui.viewmodel.ExerciseListViewModel
 
@@ -23,6 +26,9 @@ object AppViewModelProvider {
                 trainRApp().repository
             )
         }
+        initializer { HistoryViewModel(trainRApp().repository) }
+        initializer { WorkoutDetailViewModel(createSavedStateHandle(), trainRApp().repository) }
+        initializer { WorkoutEditViewModel(createSavedStateHandle(), trainRApp().repository) }
     }
 }
 

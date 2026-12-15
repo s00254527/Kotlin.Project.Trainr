@@ -29,26 +29,25 @@ data class Workout(
 )
 
 //this is going to be linking a workout to an exercise
+// Table: one set, linking a workout to an exercise.
+// CASCADE = deleting a workout or exercise also deletes its sets.
 @Entity(
     tableName = "set_entries",
     foreignKeys = [
-        ForeignKey(
-            entity = Workout::class, parentColumns = ["id"],
-            childColumns = ["workoutId"], onDelete = ForeignKey.CASCADE
-        ),
+        ForeignKey(entity = Workout::class, parentColumns = ["id"],
+            childColumns = ["workoutId"], onDelete = ForeignKey.CASCADE),
         ForeignKey(entity = Exercise::class, parentColumns = ["id"],
             childColumns = ["exerciseId"], onDelete = ForeignKey.CASCADE)
     ],
     indices = [Index("workoutId"), Index("exerciseId")]
 )
 data class SetEntry(
-    @PrimaryKey(autoGenerate = true) val id:Long = 0,
-    val workoutId:Long,
-    val exerciseId:Long,
-    val setNumber:Int,
-    val reps:Int,
-    val weight:Double,
-    val timestamp:Long = System.currentTimeMillis()
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val workoutId: Long,
+    val exerciseId: Long,
+    val reps: Int,
+    val weightKg: Double,
+    val timestamp: Long = System.currentTimeMillis()
 )
 
 //not a table: a workout loaded together with all its sets

@@ -12,6 +12,9 @@ import com.example.kotlinproject.ui.screens.ExerciseEditScreen
 import com.example.kotlinproject.ui.screens.ExerciseListScreen
 import com.example.kotlinproject.ui.screens.NavAction
 import com.example.kotlinproject.ui.screens.PlaceholderScreen
+import com.example.kotlinproject.ui.screens.HistoryScreen
+import com.example.kotlinproject.ui.screens.WorkoutDetailScreen
+import com.example.kotlinproject.ui.screens.WorkoutEditScreen
 
 @Composable
 fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -19,10 +22,10 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
 
         // ---- Tabs ----
         composable(Routes.HISTORY) {
-            PlaceholderScreen("Workout history", actions = listOf(
-                NavAction("Open workout 1") { navController.navigate(Routes.workoutDetail(1)) },
-                NavAction("+ New workout") { navController.navigate(Routes.workoutEdit()) }
-            ))
+            HistoryScreen(
+                onOpen = { id -> navController.navigate(Routes.workoutDetail(id)) },
+                onAdd = { navController.navigate(Routes.workoutEdit()) }
+            )
         }
         composable(Routes.LIVE_SET) {
             PlaceholderScreen("Live set", actions = listOf(
@@ -41,24 +44,28 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
         composable(
             Routes.WORKOUT_DETAIL,
             arguments = listOf(navArgument("workoutId") { type = NavType.LongType })
-        ) { entry ->
-            val id = entry.arguments?.getLong("workoutId") ?: -1L
-            PlaceholderScreen("Workout #$id", onBack = { navController.popBackStack() }, actions = listOf(
-                NavAction("Edit workout") { navController.navigate(Routes.workoutEdit(id)) }
-            ))
+        ) {
+            WorkoutDetailScreen(
+                onBack = { navController.popBackStack() },
+                onEdit = { id -> navController.navigate(Routes.workoutEdit(id)) }
+            )
         }
         composable(
             Routes.WORKOUT_EDIT,
             arguments = listOf(navArgument("workoutId") { type = NavType.LongType; defaultValue = -1L })
         ) { entry ->
-            val id = entry.arguments?.getLong("workoutId") ?: -1L
-            PlaceholderScreen(if (id == -1L) "New workout" else "Edit workout #$id",
-                onBack = { navController.popBackStack() }, actions = listOf(
-                    NavAction("Save and start") {
-                        navController.navigate(Routes.LIVE_SET) { popUpTo(Routes.HISTORY) }
-                    },
-                    NavAction("Cancel") { navController.popBackStack() }
-                ))
+            val isNew = (entry.arguments?.getLong("workoutId") ?: -1L) == -1L
+            WorkoutEditScreen(
+                onCancel = { navController.popBackStack() },
+                onSaved = { savedId ->
+                    if (isNew) {
+                        // New workout: open it, and make Back return to History (not the form)
+                        navController.navigate(Routes.workoutDetail(savedId)) { popUpTo(Routes.HISTORY) }
+                    } else {
+                        navController.popBackStack()
+                    }
+                }
+            )
         }
 
         // ---- Exercise screens ----
