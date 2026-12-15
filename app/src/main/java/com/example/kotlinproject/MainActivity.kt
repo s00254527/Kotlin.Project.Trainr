@@ -45,3 +45,12 @@ fun GreetingPreview() {
         Greeting("Android")
     }
 }
+
+@Composable
+fun TrainRTheme(
+    darkTheme:Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = flase,
+    content: @Composable () -> Unit
+) {
+
+}
