@@ -2,37 +2,58 @@ package com.example.kotlinproject
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.kotlinproject.navigation.TrainRBottomBar
 import com.example.kotlinproject.navigation.TrainRNavHost
+import com.example.kotlinproject.navigation.TrainRNavRail
 import com.example.kotlinproject.navigation.bottomTabs
+import com.example.kotlinproject.ui.isLandscape
 import com.example.kotlinproject.ui.theme.KotlinProjectTheme
 import kotlinx.coroutines.launch
-
-//these are the imports for the chaning rotation
-import androidx.compose.foundation.layout.Row
-import com.example.kotlinproject.navigation.TrainRNavRail
-import com.example.kotlinproject.ui.isLandscape
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lifecycleScope.launch { (application as TrainRApplication).repository.seedIfEmpty() }
+
         setContent {
-            KotlinProjectTheme {
+            // ---- Theme choice from Settings (System / Light / Dark) ----
+            val settings = (application as TrainRApplication).settings
+            val themeMode by settings.themeMode.collectAsStateWithLifecycle()
+            val darkTheme = when (themeMode) {
+                "light" -> false
+                "dark" -> true
+                else -> isSystemInDarkTheme()
+            }
+
+            // Status bar / nav bar icons follow the chosen theme
+            DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT
+                    ) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT
+                    ) { darkTheme }
+                )
+                onDispose { }
+            }
+
+            KotlinProjectTheme(darkTheme = darkTheme) {
                 val navController = rememberNavController()
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val onTabScreen = backStackEntry?.destination?.route in bottomTabs.map { it.route }
@@ -51,29 +72,4 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    KotlinProjectTheme {
-        Greeting("Android")
-    }
-}
-
-@Composable
-fun TrainRTheme(
-    darkTheme:Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-
 }
