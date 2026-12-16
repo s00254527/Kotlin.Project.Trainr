@@ -31,6 +31,9 @@ class TrainRRepository(db: TrainRDatabase) {
             exerciseDao.update(old.copy(photoPath = path))
         }
     }
+    //this suspeds teh phots to get them
+    suspend fun usedPhotoPaths(): List<String> = exerciseDao.allPhotoPaths()
+
     // Workouts
     val workouts: Flow<List<Workout>> = workoutDao.getAll()
     fun workoutWithSets(id: Long) = workoutDao.getWithSets(id)

@@ -44,7 +44,8 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.2")
 // Coil: loads image files into Compose
     implementation("io.coil-kt.coil3:coil-compose:3.1.0")
-
+//Work manager to do some background work such as downloading images
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 
     //these are for teh database
     implementation("androidx.room:room-runtime:2.8.4")

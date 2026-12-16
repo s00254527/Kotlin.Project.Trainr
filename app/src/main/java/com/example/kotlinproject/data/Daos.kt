@@ -16,7 +16,10 @@ interface ExerciseDao {
     @Update suspend fun update(exercise: Exercise)
     @Delete suspend fun delete(exercise: Exercise)
     //this also includes queries based on your worksheets.
-    @Query("SELECT * FROM exercises ORDER BY name") fun getAll(): Flow<List<Exercise>>               // Flow = UI updates automatically
+    @Query("SELECT * FROM exercises ORDER BY name") fun getAll(): Flow<List<Exercise>>
+    //adding this for the photo path to retrieve them
+    @Query("SELECT photoPath FROM exercises WHERE photoPath IS NOT NULL")
+    suspend fun allPhotoPaths(): List<String>// Flow = UI updates automatically
     @Query("SELECT * FROM exercises WHERE id = :id") fun getById(id: Long): Flow<Exercise?>
     @Query("SELECT COUNT(*) FROM exercises")
     suspend fun count(): Int

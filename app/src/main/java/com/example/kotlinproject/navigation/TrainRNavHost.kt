@@ -19,6 +19,7 @@ import com.example.kotlinproject.ui.screens.WorkoutEditScreen
 //this is for camrea screens
 import com.example.kotlinproject.ui.screens.CameraScreen
 import com.example.kotlinproject.ui.screens.LiveSetScreen
+import com.example.kotlinproject.ui.screens.SettingsScreen
 
 @Composable
 fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -44,7 +45,8 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
                 onAdd = { navController.navigate(Routes.exerciseEdit()) }
             )
         }
-        composable(Routes.SETTINGS) { PlaceholderScreen("Settings") }
+        //updated this for the settings screen
+        composable(Routes.SETTINGS) { SettingsScreen() }
 
         // ---- Workout screens ----
         composable(
