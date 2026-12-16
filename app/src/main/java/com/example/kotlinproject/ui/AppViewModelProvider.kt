@@ -17,6 +17,7 @@ import com.example.kotlinproject.ui.viewmodel.ExerciseListViewModel
 
 //for the camrea view model
 import com.example.kotlinproject.ui.viewmodel.CameraViewModel
+import com.example.kotlinproject.ui.viewmodel.LiveSetViewModel
 
 // One place that knows how to build every ViewModel in the app
 object AppViewModelProvider {
@@ -29,10 +30,12 @@ object AppViewModelProvider {
                 trainRApp().repository
             )
         }
-        initializer { HistoryViewModel(trainRApp().repository) }
-        initializer { WorkoutDetailViewModel(createSavedStateHandle(), trainRApp().repository) }
-        initializer { WorkoutEditViewModel(createSavedStateHandle(), trainRApp().repository) }
+        initializer { LiveSetViewModel(trainRApp().repository) }//this is for the view model
+        initializer { HistoryViewModel(trainRApp().repository) }//this is for the history
+        initializer { WorkoutDetailViewModel(createSavedStateHandle(), trainRApp().repository) }//for the workout detials
+        initializer { WorkoutEditViewModel(createSavedStateHandle(), trainRApp().repository) }////saved state handle and the repository
         initializer { CameraViewModel(createSavedStateHandle(), trainRApp().repository) }
+
     }
 }
 

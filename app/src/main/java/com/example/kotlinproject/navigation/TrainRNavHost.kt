@@ -18,6 +18,8 @@ import com.example.kotlinproject.ui.screens.WorkoutEditScreen
 
 //this is for camrea screens
 import com.example.kotlinproject.ui.screens.CameraScreen
+import com.example.kotlinproject.ui.screens.LiveSetScreen
+
 @Composable
 fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
     NavHost(navController = navController, startDestination = Routes.HISTORY, modifier = modifier) {
@@ -30,10 +32,12 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
             )
         }
         composable(Routes.LIVE_SET) {
-            PlaceholderScreen("Live set", actions = listOf(
-                NavAction("Finish workout") { navController.navigate(Routes.workoutDetail(1)) }
-            ))
+            LiveSetScreen(
+                onStartWorkout = { navController.navigate(Routes.workoutEdit()) },
+                onFinish = { id -> navController.navigate(Routes.workoutDetail(id)) }
+            )
         }
+
         composable(Routes.EXERCISES) {
             ExerciseListScreen(
                 onOpen = { id -> navController.navigate(Routes.exerciseDetail(id)) },
@@ -61,6 +65,7 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
                 onCancel = { navController.popBackStack() },
                 onSaved = { savedId ->
                     if (isNew) {
+                        navigateToTab(navController, Routes.LIVE_SET)//this is for the live set
                         // New workout: open it, and make Back return to History (not the form)
                         navController.navigate(Routes.workoutDetail(savedId)) { popUpTo(Routes.HISTORY) }
                     } else {
