@@ -54,6 +54,24 @@ fun SettingsScreen(
                 modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // ---- Appearance (theme choice) ----
+                ElevatedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Appearance", style = MaterialTheme.typography.titleMedium)
+                        val options = listOf("system" to "System", "light" to "Light", "dark" to "Dark")
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                            options.forEachIndexed { index, (value, label) ->
+                                SegmentedButton(
+                                    selected = state.themeMode == value,
+                                    onClick = { viewModel.onThemeChange(value) },
+                                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size)
+                                ) { Text(label) }
+                            }
+                        }
+                    }
+                }
+
+                // ---- Rest-day reminder ----
                 ElevatedCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -81,6 +99,7 @@ fun SettingsScreen(
                     }
                 }
 
+                // ---- Photo clean-up ----
                 ElevatedCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Photo clean-up", style = MaterialTheme.typography.titleMedium)

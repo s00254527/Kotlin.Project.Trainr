@@ -23,10 +23,25 @@ class SettingsStore(context: Context) {
         prefs.edit().putInt(KEY_DAYS, days).apply()
         _reminderDays.value = days
     }
+    //this is for the light and dark mode
+    private val _themeMode = MutableStateFlow(prefs.getString(KEY_THEME, "system") ?: "system")
+    val themeMode: StateFlow<String> = _themeMode.asStateFlow()
+
+    fun setThemeMode(mode: String) {
+        prefs.edit().putString(KEY_THEME, mode).apply()
+        _themeMode.value = mode
+    }
+
+
+
 //these are the keys for the settings
     companion object {
+        //adding light and dark mode
+         private const val KEY_THEME = "theme_mode"
+        //reminders
         private const val KEY_ENABLED = "reminder_enabled"
         private const val KEY_DAYS = "reminder_days"
+
     }
 }
 

@@ -1,6 +1,5 @@
 package com.example.kotlinproject.ui.viewmodel
 
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
@@ -19,6 +18,7 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val reminderEnabled: Boolean = false,
     val reminderDays: Int = 2,
+    val themeMode: String = "system",
     val cleanupMessage: String? = null
 )
 
@@ -28,11 +28,26 @@ class SettingsViewModel(private val app: TrainRApplication) : ViewModel() {
     private var cleanupJob: Job? = null
 
     val uiState: StateFlow<SettingsUiState> =
-        combine(settings.reminderEnabled, settings.reminderDays, cleanupMessage) { on, days, msg ->
-            SettingsUiState(on, days, msg)
+        combine(
+            settings.reminderEnabled,
+            settings.reminderDays,
+            settings.themeMode,
+            cleanupMessage
+        ) { on, days, theme, msg ->
+            SettingsUiState(
+                reminderEnabled = on,
+                reminderDays = days,
+                themeMode = theme,
+                cleanupMessage = msg
+            )
         }.stateIn(
-            viewModelScope, SharingStarted.WhileSubscribed(5_000),
-            SettingsUiState(settings.reminderEnabled.value, settings.reminderDays.value)
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            SettingsUiState(
+                reminderEnabled = settings.reminderEnabled.value,
+                reminderDays = settings.reminderDays.value,
+                themeMode = settings.themeMode.value
+            )
         )
 
     fun onReminderToggle(enabled: Boolean) {
@@ -41,6 +56,8 @@ class SettingsViewModel(private val app: TrainRApplication) : ViewModel() {
     }
 
     fun onDaysChange(days: Int) = settings.setReminderDays(days)
+
+    fun onThemeChange(mode: String) = settings.setThemeMode(mode)
 
     fun testReminderNow() = WorkScheduler.runReminderNow(app)
 
