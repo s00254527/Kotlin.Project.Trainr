@@ -37,6 +37,15 @@ android {
 }
 
 dependencies {
+    //For CameraX
+    implementation("androidx.camera:camera-core:1.4.2")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+// Coil: loads image files into Compose
+    implementation("io.coil-kt.coil3:coil-compose:3.1.0")
+
+
     //these are for teh database
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")

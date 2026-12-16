@@ -16,6 +16,8 @@ import com.example.kotlinproject.ui.screens.HistoryScreen
 import com.example.kotlinproject.ui.screens.WorkoutDetailScreen
 import com.example.kotlinproject.ui.screens.WorkoutEditScreen
 
+//this is for camrea screens
+import com.example.kotlinproject.ui.screens.CameraScreen
 @Composable
 fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
     NavHost(navController = navController, startDestination = Routes.HISTORY, modifier = modifier) {
@@ -75,7 +77,8 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
         ) {
             ExerciseDetailScreen(
                 onBack = { navController.popBackStack() },
-                onEdit = { id -> navController.navigate(Routes.exerciseEdit(id)) }
+                onEdit = { id -> navController.navigate(Routes.exerciseEdit(id)) },
+                onTakePhoto ={id -> navController.navigate(Routes.camera(id))}
             )
         }
         composable(
@@ -92,9 +95,7 @@ fun TrainRNavHost(navController: NavHostController, modifier: Modifier = Modifie
             Routes.CAMERA,
             arguments = listOf(navArgument("exerciseId") { type = NavType.LongType })
         ) {
-            PlaceholderScreen("Camera", onBack = { navController.popBackStack() }, actions = listOf(
-                NavAction("Use photo") { navController.popBackStack() }
-            ))
+            CameraScreen(onBack = { navController.popBackStack() })
         }
     }
 }

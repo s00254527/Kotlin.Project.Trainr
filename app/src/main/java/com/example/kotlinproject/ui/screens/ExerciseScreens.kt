@@ -20,13 +20,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 import com.example.kotlinproject.ui.AppViewModelProvider
 import com.example.kotlinproject.ui.viewmodel.ExerciseDetailViewModel
 import com.example.kotlinproject.ui.viewmodel.ExerciseListViewModel
+import java.io.File
 
 private val muscleGroups = listOf("Chest", "Back", "Legs", "Shoulders", "Arms", "Core")
 private val equipmentTypes = listOf("Barbell", "Dumbbell", "Machine", "Bodyweight")
@@ -89,6 +93,7 @@ fun ExerciseListScreen(
 fun ExerciseDetailScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
+    onTakePhoto: (Long) -> Unit,//this is for taking photos
     viewModel: ExerciseDetailViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val exercise by viewModel.exercise.collectAsStateWithLifecycle()
@@ -123,7 +128,21 @@ fun ExerciseDetailScreen(
                 Text("Muscle group: ${e.muscleGroup}", style = MaterialTheme.typography.bodyLarge)
                 Text("Equipment: ${e.equipment}", style = MaterialTheme.typography.bodyLarge)
                 Text("Target: ${e.targetSets} sets × ${e.targetReps} reps", style = MaterialTheme.typography.bodyLarge)
-                Text(if (e.photoPath == null) "No photo yet" else "Photo saved", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // In-app display of the CameraX photo
+                if (e.photoPath != null) {
+                    AsyncImage(
+                        model = File(e.photoPath),
+                        contentDescription = "Photo of ${e.name}",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(240.dp).clip(MaterialTheme.shapes.large)
+                    )
+                } else {
+                    Text("No photo yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                OutlinedButton(onClick = { onTakePhoto(e.id) }) {
+                    Text(if (e.photoPath == null) "Take photo" else "Retake photo")
+                }
+
             }
         }
     }

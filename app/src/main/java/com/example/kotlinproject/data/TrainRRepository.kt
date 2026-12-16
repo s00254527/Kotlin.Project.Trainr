@@ -8,7 +8,8 @@ import com.example.kotlinproject.data.SetEntryDao
 import com.example.kotlinproject.data.TrainRDatabase
 import com.example.kotlinproject.data.Workout
 import com.example.kotlinproject.data.WorkoutDao
-
+import kotlinx.coroutines.flow.first
+import java.io.File
 
 //single entry point to the data,
 class TrainRRepository(db: TrainRDatabase) {
@@ -23,6 +24,13 @@ class TrainRRepository(db: TrainRDatabase) {
         if (e.id == 0L) exerciseDao.insert(e) else { exerciseDao.update(e); e.id }
     suspend fun deleteExercise(e: Exercise) = exerciseDao.delete(e)
 
+    // Attach a new photo to an exercise and delete the old photo file
+    suspend fun setExercisePhoto(exerciseId: Long, path: String) {
+        exerciseDao.getById(exerciseId).first()?.let { old ->
+            old.photoPath?.let { File(it).delete() }
+            exerciseDao.update(old.copy(photoPath = path))
+        }
+    }
     // Workouts
     val workouts: Flow<List<Workout>> = workoutDao.getAll()
     fun workoutWithSets(id: Long) = workoutDao.getWithSets(id)
