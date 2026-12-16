@@ -33,6 +33,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+//these are for the other states in different roations
+import com.example.kotlinproject.ui.isLandscape
+import com.example.kotlinproject.ui.viewmodel.SetRow
+import com.example.kotlinproject.ui.viewmodel.WorkoutDetailUiState
+
 // Helpers for display
 fun formatDate(millis: Long): String =
     SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault()).format(Date(millis))
@@ -103,8 +108,13 @@ fun WorkoutEditScreen(
         }
     ) { padding ->
         Column(
-            Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            Modifier
+                .padding(padding)
+                .fillMaxWidth()
+                .wrapContentWidth()// centre the form
+                .widthIn(max = 600.dp)// don't stretch fields across a wide screen
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
         ) {
             OutlinedTextField(
                 value = form.name,
@@ -171,32 +181,21 @@ fun WorkoutDetailScreen(
             )
         }
     ) { padding ->
-        LazyColumn(
-            Modifier.padding(padding).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(bottom = 88.dp)
-        ) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    state.workout?.let { w ->
-                        Text(formatDate(w.dateMillis), style = MaterialTheme.typography.bodyLarge)
-                        if (w.notes.isNotBlank()) {
-                            Text(w.notes, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    if (state.sets.isEmpty()) Text("No sets yet. Tap Add set.")
-                }
+        if (isLandscape()) {
+            // Landscape: info on the left, sets on the right
+            Row(
+                Modifier.padding(padding).padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                WorkoutInfo(state, Modifier.weight(1f))
+                SetList(state.sets, onSetClick = { editingSetId = it }, modifier = Modifier.weight(2f))
             }
-            items(state.sets, key = { it.set.id }) { row ->
-                Card(onClick = { editingSetId = row.set.id }, modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.padding(16.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(row.exerciseName, style = MaterialTheme.typography.titleMedium)
-                        Text("${row.set.reps} reps × ${formatWeight(row.set.weightKg)} kg")
-                    }
-                }
+        } else {
+            // Portrait: info above the sets
+            Column(Modifier.padding(padding).padding(horizontal = 16.dp)) {
+                WorkoutInfo(state)
+                Spacer(Modifier.height(8.dp))
+                SetList(state.sets, onSetClick = { editingSetId = it }, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -317,3 +316,34 @@ fun SetDialog(
     )
 }
 
+// Workout date, notes and set count
+@Composable
+private fun WorkoutInfo(state: WorkoutDetailUiState, modifier: Modifier = Modifier) {
+    Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        state.workout?.let { w ->
+            Text(formatDate(w.dateMillis), style = MaterialTheme.typography.bodyLarge)
+            if (w.notes.isNotBlank()) Text(w.notes, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text("${state.sets.size} sets", style = MaterialTheme.typography.titleMedium)
+        if (state.sets.isEmpty()) Text("No sets yet. Tap Add set.")
+    }
+}
+
+// Scrollable list of sets; tapping one opens the edit dialog
+@Composable
+private fun SetList(sets: List<SetRow>, onSetClick: (Long) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(
+        modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(bottom = 88.dp)
+    ) {
+        items(sets, key = { it.set.id }) { row ->
+            Card(onClick = { onSetClick(row.set.id) }, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(row.exerciseName, style = MaterialTheme.typography.titleMedium)
+                    Text("${row.set.reps} reps × ${formatWeight(row.set.weightKg)} kg")
+                }
+            }
+        }
+    }
+}

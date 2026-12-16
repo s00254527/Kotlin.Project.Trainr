@@ -21,6 +21,11 @@ import com.example.kotlinproject.navigation.bottomTabs
 import com.example.kotlinproject.ui.theme.KotlinProjectTheme
 import kotlinx.coroutines.launch
 
+//these are the imports for the chaning rotation
+import androidx.compose.foundation.layout.Row
+import com.example.kotlinproject.navigation.TrainRNavRail
+import com.example.kotlinproject.ui.isLandscape
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,16 +35,18 @@ class MainActivity : ComponentActivity() {
             KotlinProjectTheme {
                 val navController = rememberNavController()
                 val backStackEntry by navController.currentBackStackEntryAsState()
-                // Only show the bottom bar on the four tab screens
-                val showBottomBar = backStackEntry?.destination?.route in bottomTabs.map { it.route }
+                val onTabScreen = backStackEntry?.destination?.route in bottomTabs.map { it.route }
+                val landscape = isLandscape()
 
                 Scaffold(
-                    bottomBar = { if (showBottomBar) TrainRBottomBar(navController) }
+                    // Bottom bar only in portrait, and only on the 4 tab screens
+                    bottomBar = { if (onTabScreen && !landscape) TrainRBottomBar(navController) }
                 ) { innerPadding ->
-                    TrainRNavHost(
-                        navController = navController,
-                        modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
-                    )
+                    Row(Modifier.padding(bottom = innerPadding.calculateBottomPadding())) {
+                        // Rail only in landscape
+                        if (onTabScreen && landscape) TrainRNavRail(navController)
+                        TrainRNavHost(navController = navController, modifier = Modifier.weight(1f))
+                    }
                 }
             }
         }

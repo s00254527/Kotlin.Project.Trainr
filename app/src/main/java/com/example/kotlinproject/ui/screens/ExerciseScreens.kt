@@ -161,8 +161,13 @@ fun ExerciseEditScreen(
         }
     ) { padding ->
         Column(
-            Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            Modifier
+                .padding(padding)
+                .fillMaxWidth()
+                .wrapContentWidth() // centre the form
+                .widthIn(max = 600.dp) // don't stretch fields across a wide screen
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
         ) {
             OutlinedTextField(
                 value = form.name,

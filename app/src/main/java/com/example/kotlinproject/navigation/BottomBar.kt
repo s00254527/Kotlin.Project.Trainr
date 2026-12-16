@@ -8,10 +8,13 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -27,6 +30,17 @@ val bottomTabs = listOf(
     BottomTab(Routes.EXERCISES, "Exercises", Icons.AutoMirrored.Filled.List),
     BottomTab(Routes.SETTINGS, "Settings", Icons.Default.Settings)
 )
+//so im adding in the shared navigation no dup copies on the back stack, tab state will be restored
+fun navigateToTab(navController: NavHostController, route:String){
+    navController.navigate(route){
+        popUpTo(navController.graph.findStartDestination().id){
+            saveState = true}
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+
 
 @Composable
 fun TrainRBottomBar(navController: NavHostController) {
@@ -46,6 +60,23 @@ fun TrainRBottomBar(navController: NavHostController) {
                         restoreState = true
                     }
                 },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(tab.label) }
+            )
+        }
+    }
+}
+
+//This sis for landscape rail down the left side, so it keeps contents height
+@Composable
+fun TrainRNavRail(navController: NavHostController) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    NavigationRail {
+        bottomTabs.forEach { tab ->
+            NavigationRailItem(
+                selected = currentRoute == tab.route,
+                onClick = { navigateToTab(navController, tab.route) },
                 icon = { Icon(tab.icon, contentDescription = null) },
                 label = { Text(tab.label) }
             )
