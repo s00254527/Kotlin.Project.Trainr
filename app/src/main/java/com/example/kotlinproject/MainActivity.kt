@@ -46,13 +46,14 @@ class MainActivity : ComponentActivity() {
                     statusBarStyle = SystemBarStyle.auto(
                         android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT
                     ) { darkTheme },
+                    //copy and pasted from above
                     navigationBarStyle = SystemBarStyle.auto(
                         android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT
                     ) { darkTheme }
                 )
                 onDispose { }
             }
-
+        //this is getting kotlines theme and the dark theme
             KotlinProjectTheme(darkTheme = darkTheme) {
                 val navController = rememberNavController()
                 val backStackEntry by navController.currentBackStackEntryAsState()

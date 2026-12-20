@@ -17,13 +17,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// ---------- History (start tab) ----------
+// History (start tab)
 class HistoryViewModel(repo: TrainRRepository) : ViewModel() {
     val workouts: StateFlow<List<Workout>> =
         repo.workouts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 }
 
-// ---------- Workout detail ----------
+//  Workout detail
 data class SetRow(val set: SetEntry, val exerciseName: String)
 
 data class WorkoutDetailUiState(
@@ -31,7 +31,7 @@ data class WorkoutDetailUiState(
     val sets: List<SetRow> = emptyList(),
     val exercises: List<Exercise> = emptyList()   // for the "Add set" picker
 )
-
+//this is for the view model - getting the workout detials
 class WorkoutDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val repo: TrainRRepository
@@ -42,8 +42,9 @@ class WorkoutDetailViewModel(
     val uiState: StateFlow<WorkoutDetailUiState> =
         combine(repo.workoutWithSets(id), repo.exercises) { wws, exercises ->
             val names = exercises.associate { it.id to it.name }
+            //the workout state
             WorkoutDetailUiState(
-                workout = wws?.workout,
+                workout = wws?.workout, //this is for the workout + annoyiung to figure out the workout
                 sets = wws?.sets.orEmpty()
                     .sortedBy { it.timestamp }
                     .map { SetRow(it, names[it.exerciseId] ?: "Unknown") },
@@ -57,23 +58,23 @@ class WorkoutDetailViewModel(
             onDone()
         }
     }
-
+//adding a new set
     fun addSet(exerciseId: Long, reps: Int, weightKg: Double) {
         viewModelScope.launch {
             repo.addSet(SetEntry(workoutId = id, exerciseId = exerciseId, reps = reps, weightKg = weightKg))
         }
     }
-
+//updating a set
     fun updateSet(set: SetEntry, reps: Int, weightKg: Double) {
         viewModelScope.launch { repo.updateSet(set.copy(reps = reps, weightKg = weightKg)) }
     }
-
+//deleting a set
     fun deleteSet(set: SetEntry) {
         viewModelScope.launch { repo.deleteSet(set) }
     }
 }
 
-// ---------- New / edit workout form ----------
+// New / edit workout form
 data class WorkoutFormState(
     val name: String = "",
     val notes: String = "",
@@ -108,6 +109,7 @@ class WorkoutEditViewModel(
             _form.update { it.copy(nameError = true) }
             return
         }
+        // Save to db
         viewModelScope.launch {
             val savedId = repo.saveWorkout(
                 Workout(id = if (isNew) 0 else id, name = f.name.trim(), dateMillis = f.dateMillis, notes = f.notes.trim())

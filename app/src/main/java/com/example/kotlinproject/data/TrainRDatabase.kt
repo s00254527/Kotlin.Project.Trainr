@@ -5,12 +5,13 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-
+//this is creating the objects for the database itself
 @Database(
     entities = [Exercise::class, Workout::class, SetEntry::class],
-    version = 1,
+    version = 1,//this created 1 version for the database
     exportSchema = false
 )
+//this is the database itself it inherites from ROOM
 abstract class TrainRDatabase : RoomDatabase(){
     abstract fun exerciseDao(): ExerciseDao
     abstract fun workoutDao(): WorkoutDao

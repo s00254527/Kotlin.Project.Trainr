@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.first
 import java.io.File
 
 //single entry point to the data,
+//this is the datamodel for the database so the actual database doent get
+//'touched' in a sense withought these functions
 class TrainRRepository(db: TrainRDatabase) {
     private val exerciseDao = db.exerciseDao()
     private val workoutDao = db.workoutDao()
@@ -26,7 +28,7 @@ class TrainRRepository(db: TrainRDatabase) {
 
     // Attach a new photo to an exercise and delete the old photo file
     suspend fun setExercisePhoto(exerciseId: Long, path: String) {
-        exerciseDao.getById(exerciseId).first()?.let { old ->
+        exerciseDao.getById(exerciseId).first()?.let { old ->//such a bitch to get working
             old.photoPath?.let { File(it).delete() }
             exerciseDao.update(old.copy(photoPath = path))
         }

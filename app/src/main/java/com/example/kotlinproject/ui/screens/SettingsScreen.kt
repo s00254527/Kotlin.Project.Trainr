@@ -107,7 +107,7 @@ fun SettingsScreen(
                             "Runs weekly in the background and deletes photos no exercise uses any more.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        ) //this is for the clean up
                         FilledTonalButton(onClick = { viewModel.runCleanupNow() }) { Text("Run clean-up now") }
                         state.cleanupMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
                     }

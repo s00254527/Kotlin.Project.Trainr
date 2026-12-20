@@ -6,7 +6,8 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
-
+//this is used to dricribe each of the tables.
+//the base information is thrown in here.
 @Entity(tableName = "Exercises")
 data class Exercise(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -29,8 +30,9 @@ data class Workout(
 )
 
 //this is going to be linking a workout to an exercise
-// Table: one set, linking a workout to an exercise.
-// CASCADE = deleting a workout or exercise also deletes its sets.
+// Table one set, linking a workout to an exercise.
+// CASCADE = deleting a workout or exercise also deletes its sets. -
+//would cause refferential integrity issues.
 @Entity(
     tableName = "set_entries",
     foreignKeys = [
@@ -41,6 +43,7 @@ data class Workout(
     ],
     indices = [Index("workoutId"), Index("exerciseId")]
 )
+//this is an entry of the set.
 data class SetEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val workoutId: Long,

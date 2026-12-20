@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
+//this gets the ui state for the live set screen
 data class LiveSetUiState(
     val workout: Workout? = null,             // most recent workout; sets are saved into it
     val exercises: List<Exercise> = emptyList(),
@@ -80,25 +80,25 @@ class LiveSetViewModel(private val repo: TrainRRepository) : ViewModel() {
             }
         }
     }
-
+    //this rests the timer
     private fun stopRestTimer() {
         restJob?.cancel()
         _state.update { it.copy(isResting = false) }
     }
 
-    // ---- User actions ----
+    //  User actions
     fun addRep(delta: Int) {
         _state.update { it.copy(reps = (it.reps + delta).coerceAtLeast(0)) }
     }
-
+//selecing the exercise
     fun selectExercise(id: Long) {
         _state.update { it.copy(selectedExerciseId = id) }
     }
-
+//saving the weight change to the state
     fun onWeightChange(value: String) {
         _state.update { it.copy(weight = value) }
     }
-
+//chaning the sensetivity for the rep counter.
     fun onSensitivityChange(upAngle: Float) {
         repCounter.upAngle = upAngle
         repCounter.downAngle = upAngle / 2
@@ -112,6 +112,7 @@ class LiveSetViewModel(private val repo: TrainRRepository) : ViewModel() {
         val exerciseId = s.selectedExerciseId ?: return
         val kg = s.weight.toDoubleOrNull() ?: return
         if (s.reps == 0) return
+        //launching the viewmodel scope so the data can be saved.
         viewModelScope.launch {
             repo.addSet(SetEntry(workoutId = workout.id, exerciseId = exerciseId, reps = s.reps, weightKg = kg))
             _state.update { it.copy(reps = 0, setsSaved = it.setsSaved + 1) }

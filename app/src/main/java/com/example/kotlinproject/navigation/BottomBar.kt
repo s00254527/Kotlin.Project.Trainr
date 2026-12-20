@@ -23,7 +23,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 
 // One tab in the bottom bar
 data class BottomTab(val route: String, val label: String, val icon: ImageVector)
-
+//this is a list of the tabs
 val bottomTabs = listOf(
     BottomTab(Routes.HISTORY, "History", Icons.Default.DateRange),
     BottomTab(Routes.LIVE_SET, "Workout", Icons.Default.PlayArrow),
@@ -41,7 +41,7 @@ fun navigateToTab(navController: NavHostController, route:String){
 }
 
 
-
+//this function is for the bottom navbar.
 @Composable
 fun TrainRBottomBar(navController: NavHostController) {
     // Which screen is showing now, so the right tab is highlighted

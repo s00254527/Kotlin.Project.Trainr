@@ -59,6 +59,8 @@ class ExerciseDetailViewModel(
     }
 
     //adding exercise /edit form
+    //this is just some smaple data for the users to see so they have
+    //an idaea of what to input.
     data class ExerciseFormState(
         val name: String = "",
         val muscleGroup: String = "Chest",
@@ -102,6 +104,7 @@ class ExerciseDetailViewModel(
                 _form.update { it.copy(nameError = true) }
                 return
             }
+            //this is on launch of save exercise.
             viewModelScope.launch {
                 repo.saveExercise(
                     Exercise(

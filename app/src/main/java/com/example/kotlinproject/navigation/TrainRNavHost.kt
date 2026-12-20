@@ -10,8 +10,6 @@ import androidx.navigation.navArgument
 import com.example.kotlinproject.ui.screens.ExerciseDetailScreen
 import com.example.kotlinproject.ui.screens.ExerciseEditScreen
 import com.example.kotlinproject.ui.screens.ExerciseListScreen
-import com.example.kotlinproject.ui.screens.NavAction
-import com.example.kotlinproject.ui.screens.PlaceholderScreen
 import com.example.kotlinproject.ui.screens.HistoryScreen
 import com.example.kotlinproject.ui.screens.WorkoutDetailScreen
 import com.example.kotlinproject.ui.screens.WorkoutEditScreen

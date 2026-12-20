@@ -94,6 +94,7 @@ fun KotlinProjectTheme(
     dynamicColor: Boolean = false, // false = always use our own colours
     content: @Composable () -> Unit
 ) {
+    //picks between light and dark based off of the local context. ie the device seting.
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current

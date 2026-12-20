@@ -31,6 +31,7 @@ import com.example.kotlinproject.ui.AppViewModelProvider
 import com.example.kotlinproject.ui.viewmodel.CameraViewModel
 import java.io.File
 
+//a lot of this was a mix of your worksheets.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CameraScreen(

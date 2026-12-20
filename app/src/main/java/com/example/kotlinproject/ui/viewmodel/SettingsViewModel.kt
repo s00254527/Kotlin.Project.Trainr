@@ -14,19 +14,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
+//this is the base state for the ui to be
+//staged in within the applicaiton for the settings screen.
 data class SettingsUiState(
     val reminderEnabled: Boolean = false,
     val reminderDays: Int = 2,
     val themeMode: String = "system",
     val cleanupMessage: String? = null
 )
-
+//the main class for the settings view model.
 class SettingsViewModel(private val app: TrainRApplication) : ViewModel() {
-    private val settings = app.settings
+    private val settings = app.settings //usingthe app settings for the view model
     private val cleanupMessage = MutableStateFlow<String?>(null)
-    private var cleanupJob: Job? = null
-
+    private var cleanupJob: Job? = null //for the cleanup
+//the ui state for the settings screen
     val uiState: StateFlow<SettingsUiState> =
         combine(
             settings.reminderEnabled,
@@ -55,10 +56,11 @@ class SettingsViewModel(private val app: TrainRApplication) : ViewModel() {
         if (enabled) WorkScheduler.scheduleReminder(app) else WorkScheduler.cancelReminder(app)
     }
 
+    //these are the functions for teh days and the theme chaning
     fun onDaysChange(days: Int) = settings.setReminderDays(days)
 
     fun onThemeChange(mode: String) = settings.setThemeMode(mode)
-
+//added this for the cleanup + manunally sending a notification
     fun testReminderNow() = WorkScheduler.runReminderNow(app)
 
     fun runCleanupNow() {
